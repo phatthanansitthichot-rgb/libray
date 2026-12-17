@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMARTLIB PLUS | ระบบยืมคืนหนังสือบนอุปกรณ์เคลื่อนที่</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ==================== Top Sticky Header (MANGA Plus Style) ==================== -->
+  <header class="mp-header">
+    <div class="mp-header-inner">
+      <div class="header-left">
+        <button class="hamburger-btn" id="openDrawerBtn" type="button" aria-label="เปิดเมนู">☰</button>
+        <button class="mp-brand" data-nav="home" type="button">
+          <span class="mp-logo-mark">SMARTLIB <span class="mp-logo-plus">PLUS</span></span>
+          <span class="mp-logo-sub">ระบบยืมคืนหนังสือ</span>
+        </button>
+
+        <nav class="desktop-nav" aria-label="เมนูหลัก">
+          <button class="desktop-nav-btn active" data-nav="home">อัปเดตล่าสุด</button>
+          <button class="desktop-nav-btn" data-nav="books">รายการหนังสือ</button>
+          <button class="desktop-nav-btn" data-nav="borrow">ยืม / คืน</button>
+          <button class="desktop-nav-btn" data-nav="history">ประวัติยืมคืน</button>
+          <button class="desktop-nav-btn" data-nav="auth">สมาชิก</button>
+          <button class="desktop-nav-btn" data-nav="admin">ผู้ดูแลระบบ</button>
+          <button class="desktop-nav-btn" data-nav="db">ฐานข้อมูล</button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <div class="header-search-desktop">
+          <span class="s-ico">🔍</span>
+          <input type="text" id="headerSearchInput" placeholder="ค้นหาชื่อหนังสือ หรือผู้แต่ง..." />
+        </div>
+        <button class="mobile-search-btn" id="mobileSearchTrigger" type="button" title="ค้นหาหนังสือ">🔍</button>
+        <button class="header-pill-btn" id="headerAccountPill" data-nav="auth" type="button">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Mobile Frosted Fullscreen Drawer ==================== -->
+  <aside id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+    <div class="drawer-top">
+      <button class="drawer-close" id="closeDrawerBtn" type="button" aria-label="ปิดเมนู">✕</button>
+      <button class="header-pill-btn" data-nav="db" type="button">🗄️ ฐานข้อมูล (4 ตาราง)</button>
+    </div>
+
+    <div class="drawer-nav-list">
+      <button class="drawer-nav-btn active" data-nav="home"><span>หน้าหลัก • อัปเดตล่าสุด</span><span class="dot"></span></button>
+      <button class="drawer-nav-btn" data-nav="books"><span>รายการหนังสือทั้งหมด</span><span class="dot"></span></button>
+      <button class="drawer-nav-btn" data-nav="borrow"><span>ยืมหนังสือ (2.2.8)</span><span class="dot"></span></button>
+      <button class="drawer-nav-btn" data-nav="return"><span>คืนหนังสือ (2.2.9)</span><span class="dot"></span></button>
+      <button class="drawer-nav-btn" data-nav="history"><span>ประวัติการยืมคืน (2.2.10)</span><span class="dot"></span></button>
+      <button class="drawer-nav-btn" data-nav="auth"><span>สมัคร / เข้าสู่ระบบสมาชิก</span><span class="dot"></span></button>
+      <button class="drawer-nav-btn" data-nav="admin"><span>ระบบผู้ดูแลระบบ (Admin)</span><span class="dot"></span></button>
+      <button class="drawer-nav-btn" data-nav="db"><span>โครงสร้างฐานข้อมูล &amp; ER</span><span class="dot"></span></button>
+    </div>
+
+    <hr class="drawer-divider" />
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">ทางลัดสำหรับทดสอบระบบ:</div>
+    <div class="drawer-meta-grid">
+      <button class="btn btn-outline btn-sm" data-nav="auth">👤 สมาชิก (somchai)</button>
+      <button class="btn btn-outline btn-sm" data-nav="admin">🛡️ ผู้ดูแล (admin)</button>
+    </div>
+  </aside>
+
+  <!-- ==================== Breadcrumb & Live Session Strip ==================== -->
+  <div class="sub-bar">
+    <div class="breadcrumb">
+      <button type="button" data-nav="home">home</button>
+      <span>&gt;</span>
+      <span class="current" id="breadcrumbCurrent">updates</span>
+    </div>
+    <div class="session-inline">
+      <span id="sessionText">สถานะ: ผู้เยี่ยมชม</span>
+      <button id="sessionActionBtn" class="link-btn" type="button">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+
+  <!-- ==================== Main Content + Desktop Sidebar ==================== -->
+  <main class="mp-main">
+    <div class="mp-primary-col">
+      <!-- ==================== 2.2.3 หน้าจอหลัก (MANGA Plus Updates Feed Style) ==================== -->
+      <section id="view-home" class="view-section active">
+        <!-- Hero Spotlight Card -->
+        <div class="hero-spotlight" id="heroSpotlight">
+          <div class="hero-art">
+            <div class="hero-art-deco">
+              <div class="hero-art-book">
+                <span class="spine-tag">SMARTLIB</span>
+                <div class="cover-title" id="heroArtTitle">การพัฒนาเว็บแอปพลิเคชันสมัยใหม่</div>
+              </div>
+              <div class="hero-art-stats">
+                <div class="hero-mini-stat">
+                  <div class="num" id="statTotalBooks">0</div>
+                  <div class="lbl">ทั้งหมด</div>
+                </div>
+                <div class="hero-mini-stat">
+                  <div class="num" style="color:#34d399;" id="statAvailableBooks">0</div>
+                  <div class="lbl">ว่างพร้อมยืม</div>
+                </div>
+                <div class="hero-mini-stat">
+                  <div class="num" style="color:#fbbf24;" id="statBorrowedBooks">0</div>
+                  <div class="lbl">ถูกยืมแล้ว</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-info">
+            <div>
+              <span class="corner-badge hero-badge-inline">● ระบบยืมคืนอัปเดตล่าสุด</span>
+              <h1 class="hero-title" id="heroGreeting" style="margin-top:10px;">ยินดีต้อนรับสู่ SmartLib Plus</h1>
+              <p class="hero-sub" id="heroSubText" style="margin-top:4px;">ค้นหาหนังสือ ตรวจสอบสถานะว่าง และทำรายการยืม-คืนได้ทันทีบนอุปกรณ์เคลื่อนที่</p>
+            </div>
+            <div class="hero-bottom-row">
+              <span style="font-size:12px; color:var(--mp-yellow); font-weight:700;" id="heroHighlightMeta">📘 พร้อมให้บริการยืมออนไลน์</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary btn-sm" data-nav="borrow">📥 ยืมหนังสือทันที</button>
+                <button class="btn btn-outline btn-sm" data-nav="books">ดูรายการทั้งหมด</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Promo / Quick Action Shelf -->
+        <div class="promo-shelf" aria-label="เมนูลัดบริการห้องสมุด">
+          <button class="promo-card accent-red" data-nav="borrow" type="button">
+            <div class="promo-ico">📥</div>
+            <div>
+              <span class="promo-title">ยืมหนังสือออนไลน์</span>
+              <span class="promo-desc">เลือกเล่มที่ว่างและกำหนดวันคืน</span>
+            </div>
+          </button>
+          <button class="promo-card accent-gold" data-nav="return" type="button">
+            <div class="promo-ico">📤</div>
+            <div>
+              <span class="promo-title">คืนหนังสือ</span>
+              <span class="promo-desc">ส่งคืนหนังสือที่กำลังยืมอยู่</span>
+            </div>
+          </button>
+          <button class="promo-card" data-nav="history" type="button">
+            <div class="promo-ico">🕒</div>
+            <div>
+              <span class="promo-title">ประวัติยืม-คืน</span>
+              <span class="promo-desc">ตรวจสอบรายการย้อนหลัง</span>
+            </div>
+          </button>
+          <button class="promo-card" data-nav="admin" type="button">
+            <div class="promo-ico">🛡️</div>
+            <div>
+              <span class="promo-title">ผู้ดูแลระบบ</span>
+              <span class="promo-desc">ข้อมูลสมาชิก &amp; เพิ่มหนังสือ</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Cover Grid (Updated Books Feed) -->
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>หนังสืออัปเดตในระบบ</h2>
+          <button class="link-btn" data-nav="books" type="button">ดูทั้งหมดและค้นหา →</button>
+        </div>
+        <div id="homeFeaturedBooks" class="mp-grid"></div>
+      </section>
+
+      <!-- ==================== 2.2.6 & 2.2.7 รายการหนังสือทั้งหมดและสถานะ ==================== -->
+      <section id="view-books" class="view-section">
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>รายการหนังสือทั้งหมด</h2>
+          <span style="font-size:12px; color:var(--text-muted);">คลิกปกหนังสือเพื่อยืมหรือดูรายละเอียด</span>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="bookSearchInput" placeholder="ค้นหาชื่อหนังสือ, ผู้แต่ง, หมวดหมู่, ISBN..." />
+        </div>
+
+        <div class="filter-pills" id="bookFilterPills">
+          <button class="pill-btn active" data-filter="all">ทั้งหมด</button>
+          <button class="pill-btn" data-filter="available">หนังสือว่างสามารถยืมได้</button>
+          <button class="pill-btn" data-filter="borrowed">หนังสือถูกยืมแล้ว</button>
+        </div>
+
+        <div id="booksListContainer" class="mp-grid"></div>
+      </section>
+
+      <!-- ==================== 2.2.4 & 2.2.5 สมัครสมาชิก / เข้าสู่ระบบสมาชิก ==================== -->
+      <section id="view-auth" class="view-section">
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>บัญชีผู้ใช้งานระบบ (สมาชิก)</h2>
+        </div>
+
+        <div id="memberProfileBox" class="card" style="display: none;">
+          <div class="info-card-top">
+            <div>
+              <div class="info-card-title" id="profileFullName">-</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="profileStudentCode">-</div>
+            </div>
+            <span class="status-badge status-available">เข้าสู่ระบบแล้ว</span>
+          </div>
+          <div class="info-grid" style="margin: 12px 0 16px;">
+            <span><strong>ชื่อผู้ใช้:</strong> <span id="profileUsername">-</span></span>
+            <span><strong>เบอร์โทร:</strong> <span id="profilePhone">-</span></span>
+            <span style="grid-column: span 2;"><strong>อีเมล:</strong> <span id="profileEmail">-</span></span>
+          </div>
+          <div class="form-row-2">
+            <button class="btn btn-primary" data-nav="borrow">📥 ไปหน้ายืมหนังสือ</button>
+            <button class="btn btn-danger-soft" id="memberLogoutBtn">ออกจากระบบ</button>
+          </div>
+        </div>
+
+        <div id="memberAuthForms">
+          <div class="seg-tabs" id="authModeTabs">
+            <button class="seg-tab active" data-authtab="login">เข้าสู่ระบบสมาชิก</button>
+            <button class="seg-tab" data-authtab="register">สมัครสมาชิกใหม่</button>
+          </div>
+
+          <div id="memberLoginPane" class="card">
+            <div class="card-title">🔑 เข้าสู่ระบบสมาชิก</div>
+            <form id="memberLoginForm">
+              <div class="form-group">
+                <label class="form-label" for="loginUsername">ชื่อผู้ใช้งาน (Username)</label>
+                <input class="form-control" id="loginUsername" type="text" required placeholder="เช่น somchai" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="loginPassword">รหัสผ่าน (Password)</label>
+                <input class="form-control" id="loginPassword" type="password" required placeholder="กรอกรหัสผ่าน" />
+              </div>
+              <button class="btn btn-primary btn-full" type="submit">เข้าสู่ระบบสมาชิก</button>
+            </form>
+
+            <div class="demo-box">
+              <strong>บัญชีสมาชิกตัวอย่าง (คลิกเพื่อกรอกอัตโนมัติ):</strong>
+              <div class="demo-chips">
+                <button type="button" class="demo-chip" data-demo-member="somchai" data-demo-pass="1234">somchai / 1234</button>
+                <button type="button" class="demo-chip" data-demo-member="somying" data-demo-pass="1234">somying / 1234</button>
+                <button type="button" class="demo-chip" data-demo-member="kitti" data-demo-pass="1234">kitti / 1234</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="memberRegisterPane" class="card" style="display: none;">
+            <div class="card-title">📝 สมัครสมาชิกเพื่อใช้งานระบบ</div>
+            <form id="memberRegisterForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="regStudentCode">รหัสนักศึกษา/สมาชิก</label>
+                  <input class="form-control" id="regStudentCode" type="text" required placeholder="เช่น STD67005" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regPhone">เบอร์โทรศัพท์</label>
+                  <input class="form-control" id="regPhone" type="tel" required placeholder="08X-XXX-XXXX" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regFullName">ชื่อ - นามสกุล</label>
+                <input class="form-control" id="regFullName" type="text" required placeholder="เช่น อรรถพล ใฝ่รู้" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regEmail">อีเมล</label>
+                <input class="form-control" id="regEmail" type="email" required placeholder="name@example.ac.th" />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="regUsername">ชื่อผู้ใช้ (Username)</label>
+                  <input class="form-control" id="regUsername" type="text" required placeholder="ภาษาอังกฤษ" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regPassword">รหัสผ่าน</label>
+                  <input class="form-control" id="regPassword" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัว" />
+                </div>
+              </div>
+              <button class="btn btn-success btn-full" type="submit">บันทึกการสมัครสมาชิก</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2.2.8 หน้าจอการยืมหนังสือ ==================== -->
+      <section id="view-borrow" class="view-section">
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>ยืมหนังสือ (Borrow)</h2>
+        </div>
+        <div id="borrowViewBody"></div>
+      </section>
+
+      <!-- ==================== 2.2.9 หน้าจอการคืนหนังสือ ==================== -->
+      <section id="view-return" class="view-section">
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>คืนหนังสือ (Return)</h2>
+        </div>
+        <div id="returnViewBody"></div>
+      </section>
+
+      <!-- ==================== 2.2.10 หน้าจอประวัติการยืมคืนหนังสือ ==================== -->
+      <section id="view-history" class="view-section">
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>ประวัติการยืมคืนหนังสือ</h2>
+        </div>
+
+        <div class="filter-pills" id="historyFilterPills">
+          <button class="pill-btn active" data-hfilter="all">ทั้งหมด</button>
+          <button class="pill-btn" data-hfilter="borrowed">กำลังยืม</button>
+          <button class="pill-btn" data-hfilter="returned">คืนแล้ว</button>
+        </div>
+
+        <div id="historyViewBody"></div>
+      </section>
+
+      <!-- ==================== 2.2.11 - 2.2.14 ส่วนของผู้ดูแลระบบ (Admin) ==================== -->
+      <section id="view-admin" class="view-section">
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>ระบบผู้ดูแลระบบ (Admin)</h2>
+        </div>
+
+        <div id="adminLoginBox" class="card">
+          <div class="card-title">🔐 การเข้าสู่ระบบของผู้ดูแลระบบ</div>
+          <form id="adminLoginForm">
+            <div class="form-group">
+              <label class="form-label" for="adminUsername">ชื่อผู้ใช้ผู้ดูแลระบบ</label>
+              <input class="form-control" id="adminUsername" type="text" required placeholder="เช่น admin" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adminPassword">รหัสผ่าน</label>
+              <input class="form-control" id="adminPassword" type="password" required placeholder="กรอกรหัสผ่านผู้ดูแลระบบ" />
+            </div>
+            <button class="btn btn-primary btn-full" type="submit">เข้าสู่ระบบผู้ดูแลระบบ</button>
+          </form>
+
+          <div class="demo-box">
+            <strong>บัญชีผู้ดูแลระบบตัวอย่าง (คลิกเพื่อกรอก):</strong>
+            <div class="demo-chips">
+              <button type="button" class="demo-chip" data-demo-admin="admin" data-demo-pass="admin1234">admin / admin1234</button>
+              <button type="button" class="demo-chip" data-demo-admin="staff01" data-demo-pass="staff1234">staff01 / staff1234</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="adminDashboardBox" style="display: none;">
+          <div class="card" style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 14px; font-weight: 800;" id="adminDisplayName">-</div>
+              <div style="font-size: 12px; color: var(--text-muted);" id="adminDisplayRole">-</div>
+            </div>
+            <button class="btn btn-sm btn-danger-soft" id="adminLogoutBtn">ออกจากระบบ</button>
+          </div>
+
+          <div class="seg-tabs cols-3" id="adminSubTabs">
+            <button class="seg-tab active" data-admintab="members">ข้อมูลสมาชิก</button>
+            <button class="seg-tab" data-admintab="addbook">เพิ่มหนังสือ</button>
+            <button class="seg-tab" data-admintab="borrowed">หนังสือถูกยืม</button>
+          </div>
+
+          <div id="adminPane-members">
+            <div id="adminMembersList" class="list-stack"></div>
+          </div>
+
+          <div id="adminPane-addbook" style="display: none;">
+            <div class="card">
+              <div class="card-title">➕ เพิ่มรายการหนังสือใหม่ลงฐานข้อมูล</div>
+              <form id="addBookForm">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="bookIsbn">รหัส ISBN</label>
+                    <input class="form-control" id="bookIsbn" type="text" required placeholder="978-616-XXX-XXX-X" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="bookYear">ปีที่พิมพ์ (พ.ศ.)</label>
+                    <input class="form-control" id="bookYear" type="number" required value="2569" min="2500" max="2600" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bookTitle">ชื่อหนังสือ</label>
+                  <input class="form-control" id="bookTitle" type="text" required placeholder="ระบุชื่อหนังสือ" />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="bookAuthor">ชื่อผู้แต่ง</label>
+                    <input class="form-control" id="bookAuthor" type="text" required placeholder="ระบุชื่อผู้แต่ง" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="bookCategory">หมวดหมู่</label>
+                    <input class="form-control" id="bookCategory" type="text" required placeholder="เช่น เทคโนโลยี" />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="bookPublisher">สำนักพิมพ์</label>
+                    <input class="form-control" id="bookPublisher" type="text" required placeholder="ระบุสำนักพิมพ์" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="bookColor">สีปกหนังสือ</label>
+                    <select class="form-control" id="bookColor">
+                      <option value="#dc0914">แดง (MANGA Red)</option>
+                      <option value="#2563eb">น้ำเงิน (Blue)</option>
+                      <option value="#059669">เขียว (Emerald)</option>
+                      <option value="#7c3aed">ม่วง (Violet)</option>
+                      <option value="#d97706">ส้มทอง (Amber)</option>
+                      <option value="#db2777">ชมพู (Pink)</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-success btn-full" type="submit">บันทึกหนังสือลงฐานข้อมูล</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="adminPane-borrowed" style="display: none;">
+            <div id="adminBorrowedList" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== หน้าตรวจสอบโครงสร้างฐานข้อมูล (2.1) ==================== -->
+      <section id="view-db" class="view-section">
+        <div class="section-bar">
+          <h2 class="section-heading"><span class="bar-accent"></span>ฐานข้อมูล &amp; ER-Diagram</h2>
+          <button class="btn btn-sm btn-outline" id="resetDbBtn">รีเซ็ตข้อมูลตัวอย่าง</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">โครงสร้างความสัมพันธ์ (4 ตาราง พร้อม PK / FK)</div>
+          <div class="er-box">[members] (1) ────&lt; (N) [borrow_records] (N) &gt;──── (1) [books]
+  PK: member_id         PK: record_id            PK: book_id
+                        FK: member_id            status: available / borrowed
+                        FK: book_id
+
+[admins] (ผู้ดูแลระบบอิสระสำหรับจัดการหนังสือและสมาชิก)
+  PK: admin_id</div>
+          <div class="filter-pills" id="dbTableTabs" style="margin-bottom: 8px;">
+            <button class="pill-btn active" data-dbtable="books">books</button>
+            <button class="pill-btn" data-dbtable="members">members</button>
+            <button class="pill-btn" data-dbtable="borrow_records">borrow_records</button>
+            <button class="pill-btn" data-dbtable="admins">admins</button>
+          </div>
+          <div id="dbTablePreview"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== Right Sidebar (Desktop MANGA Plus Style) ==================== -->
+    <aside class="mp-sidebar">
+      <!-- Quick Status / Account Card -->
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">
+          <span>👤 สถานะผู้ใช้งานระบบ</span>
+        </div>
+        <div id="sidebarAccountBody"></div>
+      </div>
+
+      <!-- Hottest / Popular Ranking Widget -->
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">
+          <span>🔥 หนังสือยอดนิยม (Ranking)</span>
+          <button class="link-btn" data-nav="books" type="button">ดูทั้งหมด &gt;</button>
+        </div>
+        <div id="sidebarRankingList" class="ranking-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Floating Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="mp-footer">
+    <div class="mp-footer-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="mp-logo-mark" style="font-size:12px;">SMARTLIB <span class="mp-logo-plus">PLUS</span></span>
+        <span>ระบบการยืมคืนหนังสือบนอุปกรณ์เคลื่อนที่</span>
+      </div>
+      <div>ฐานข้อมูล 4 ตาราง (members, admins, books, borrow_records) • © 2026 SmartLib Mobile</div>
+    </div>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
